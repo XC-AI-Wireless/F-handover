@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="./F-handover.png" width="100" height="100" alt="F- handover 双向交接图标">
   <h1>F- handover</h1>
   <p><strong>换一台 Mac，带着项目文件和 Codex 对话记录继续工作。</strong></p>
-  <p><a href="https://github.com/XC-AI-Wireless/F-handover/releases/download/v2.2/F-handover-2.2-Mac.zip"><strong>下载 macOS 安装包 · v2.2</strong></a></p>
+  <p><a href="https://github.com/XC-AI-Wireless/F-handover/releases/download/v2.2/F-handover-2.2-Mac.zip"><strong>直接下载 macOS 安装包 · v2.2</strong></a></p>
   <p>macOS 13+　·　Apple 芯片与 Intel　·　Python 3　·　中文界面</p>
 </div>
 
@@ -23,7 +22,11 @@ F- handover 把当前项目能匹配到的本机 Codex 对话整理成文本和�
 
 ## 第一次交接
 
-**安装**　下载上方 ZIP，解压后将 `F- handover.app` 拖到两台 Mac 的“应用程序”。导出、复制和接收需要可用的 Python 3，无需额外安装 Python 包。此版本使用本地临时签名，未经 Apple 公证。
+点击页首的 **直接下载 macOS 安装包**，解压 `F-handover-2.2-Mac.zip`，将 `F- handover.app` 拖到“应用程序”。
+
+如果你用的是绿色 **Code → Download ZIP**，请先解压 `F-handover-main.zip`，再打开文件夹内的 `F-handover-2.2-Mac.zip`。
+
+导出、复制和接收需要可用的 Python 3，无需额外安装 Python 包。此版本使用本地临时签名，未经 Apple 公证。
 
 1. **在原 Mac 上选择项目。** 选择当时在 Codex 打开的项目根目录。点击「导出聊天」，检查 `项目交接/日期时间/` 下的索引和记录。
 2. **发送副本。** 点击「复制到 iCloud…」，核对范围后确认。等访达显示上传完成。接收端也可以选择通过隔空投送或外置硬盘传来的完整副本，请保留带时间戳的名称和校验文件。
