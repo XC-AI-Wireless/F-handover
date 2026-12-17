@@ -2,7 +2,7 @@
   <img src="./F-handover.png" width="100" height="100" alt="F- handover 双向交接图标">
   <h1>F- handover</h1>
   <p><strong>换一台 Mac，带着项目文件和 Codex 对话记录继续工作。</strong></p>
-  <p><a href="https://github.com/XinCheng2025/F-handover/releases/download/v2.2/F-handover-2.2-Mac.zip"><strong>下载 macOS 安装包 · v2.2</strong></a>　·　<a href="https://github.com/XinCheng2025/F-handover/releases/latest">版本说明与校验值</a></p>
+  <p><a href="https://github.com/XC-AI-Wireless/F-handover/releases/download/v2.2/F-handover-2.2-Mac.zip"><strong>下载 macOS 安装包 · v2.2</strong></a></p>
   <p>macOS 13+　·　Apple 芯片与 Intel　·　Python 3　·　中文界面</p>
 </div>
 
