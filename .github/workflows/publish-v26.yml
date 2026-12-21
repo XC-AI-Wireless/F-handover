@@ -1,0 +1,123 @@
+name: Publish F-handover v2.6
+on:
+  push:
+    branches: ['codex/publish-v26-e8d287']
+    paths: ['.github/workflows/publish-v26.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'XC-AI-Wireless/F-handover' && github.actor == 'XC-AI-Wireless'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild the installer and check both SHA-256 digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach origin/main
+          test "$(git rev-parse HEAD)" = '509a4c85f64737e722dc98a34beb287aae956011'
+          old=F-handover-2.5-Mac.zip
+          zip=F-handover-2.6-Mac.zip
+          echo "05c888bbc07c5f2036ec56a4a98619c04e2a5ea2bc89b6506a520e5614bc0fc9  $old" | sha256sum -c -
+          git show "$GITHUB_SHA:F-handover-2.6.patch" > "$RUNNER_TEMP/v26.patch"
+          echo "6fb5f3a552dc7ce8804724f9a72b3426b1fb266deb1c48c0cda2b687ab02e2dd  $RUNNER_TEMP/v26.patch" | sha256sum -c -
+          git apply --check "$RUNNER_TEMP/v26.patch"
+          git apply "$RUNNER_TEMP/v26.patch"
+          mv "$old" "$zip"
+          echo "e8d287d3f1350e2bfd00a9eab4905dd6b77f212b0f8286ec4f13b2e54c976e4a  $zip" | sha256sum -c -
+          unzip -tq "$zip"
+          cat > README.md <<'MARKDOWN'
+          # F- handover
+
+          换一台 Mac，带着项目文件和 Codex 对话记录继续工作。
+
+          **[直接下载 macOS 安装包 · v2.6](https://github.com/XC-AI-Wireless/F-handover/releases/download/v2.6/F-handover-2.6-Mac.zip)**
+
+          macOS 13+　·　Apple 芯片与 Intel　·　Python 3　·　中文界面
+
+          ## v2.6 的变化
+
+          > **发送和接收都将整体替换目标目录，不合并、不自动备份。** 目标端独有的文件、聊天导出和 Git 历史会被删除。请先将需要保留的内容另存到项目之外。
+
+          - **第 3 步发送。** 用本机项目替换 iCloud 云盘中的 `项目名_最新`。其他项目和带日期的旧副本不受影响。
+          - **第 4 步接收。** 用云盘副本替换本机同名项目。确认前可查看目标路径、本机独有文件数量和部分文件名。即使两边内容相同，发送和接收也会重新复制。
+          - **先校验，再替换。** 工具先核对临时副本，再移走旧目录并放入新目录。放入失败时会尝试恢复原目录。替换成功后清除旧目录。
+          - **识别重复空目录。** 接收时，只有排除多余的重复文件或空目录后，整个项目与发送时的校验清单完全一致，才会跳过这些重复项。接收不会改动云盘原件。
+
+          ## 导出聊天
+
+          点击「导出聊天」，工具会在本机的 `项目交接/最新/` 生成两份文件。再次导出会更新原位置，内容相同就跳过写入。
+
+          | 文件 | 怎样使用 |
+          | --- | --- |
+          | `项目总结.md` | 按会话整理项目文件、目标、需求变化和近期进展，附原文位置。总结没有固定字数上限，历史结果仍需核实。 |
+          | `完整聊天.zip` | 在一个压缩包里按来源保存各台 Mac 的对话索引和聊天文字。需要细节时，按总结中的路径和消息编号查阅。 |
+
+          日常使用 Codex 时可以直接提问。需要在新聊天中回顾项目时，再粘贴接手提示词。它会请 Codex 先读项目总结，按需查阅相关原文。工具不会自动向聊天发送消息。
+
+          ## 安装
+
+          1. 建议两台 Mac 都安装 v2.6。退出旧版，下载并解压 `F-handover-2.6-Mac.zip`，将 `F- handover.app` 拖到「应用程序」。安装包内附中文使用说明和接手提示词。
+          2. 如果使用绿色 **Code → Download ZIP**，先解压仓库，再解压其中的 `F-handover-2.6-Mac.zip`。
+          3. 导出、复制和接收需要可用的 `/usr/bin/python3`，无需额外安装 Python 包。应用使用本地临时签名，未经 Apple 公证。
+
+          ## 第一次交接
+
+          1. **选择项目。** 保存当前工作，选择 Codex 实际打开的本机项目根目录。
+          2. **按需导出聊天。** 如需带上聊天，点击「导出聊天」并将结果保存到项目内。发送时不会重新导出聊天。
+          3. **发送副本。** 点击「复制到 iCloud…」，核对范围后确认。首次发送会创建 `iCloud 云盘/Codex 项目/项目名_最新`。等访达显示上传完成再换机。
+          4. **在另一台 Mac 接收。** 等同步完成并下载完整副本。点击「选择云盘副本…」，选中整个 `项目名_最新` 文件夹。核对校验状态、目标路径和差异，再点「新建项目」或「删除并替换」。
+          5. **继续工作。** 在 Codex 中打开接收后的本机项目。需要回顾时，可点「复制提示词并打开 Codex」，在新聊天中按 ⌘V 粘贴并发送。
+
+          ## 交接和隐私
+
+          - **操作前检查**　请关闭正在编辑的项目文件，留出足够磁盘空间。避免两台 Mac 同时修改同一项目。
+          - **旧版兼容**　支持接收带日期的旧副本。没有校验文件的旧副本无法验证完整性。通过隔空投送或外置硬盘传递时，请保留副本名称和校验文件。
+          - **聊天范围**　只提取与项目启动目录匹配的本地主聊天中的用户提问和最终答复。不会恢复 Codex 侧栏会话。附件、工具日志、未落盘或其他路径下的聊天可能缺失。
+          - **分享前检查**　聊天压缩包未加密。云盘副本可能包含隐藏文件、Git 历史和私密对话。请先核对内容与共享范围。无需将自己的项目或聊天上传到本仓库。
+
+          [查看全部版本](https://github.com/XC-AI-Wireless/F-handover/releases)
+
+          安装包 SHA-256
+
+          ```text
+          e8d287d3f1350e2bfd00a9eab4905dd6b77f212b0f8286ec4f13b2e54c976e4a
+          ```
+
+          本仓库提供 macOS 安装包和使用说明。F- handover 是独立开发的工具，与 OpenAI 无官方关联。
+
+          Created by CX.
+          MARKDOWN
+          echo "65977930cc18a589173aaae279e35fa8d648ce5794b20fb30a912f8057cf30d4  README.md" | sha256sum -c -
+          cat > "$RUNNER_TEMP/v26.md" <<'NOTES'
+          **发送和接收都改为整目录替换，不合并、不自动备份。** 请先另存目标端独有的文件、聊天导出和 Git 历史。
+
+          - 第 3 步用本机项目替换云盘中的 `项目名_最新`，第 4 步用云盘副本替换本机同名项目。内容相同也会重新复制。
+          - 接收前可查看本机独有文件的数量和部分文件名。工具先校验临时副本，再替换目标目录。
+          - 新增对 iCloud 重复空目录的识别。只有排除重复项后整个项目与发送时的校验清单完全一致，才会跳过这些项。
+
+          建议两台 Mac 都升级到 v2.6。支持 macOS 13 及以上版本、Apple 芯片和 Intel，需要可用的 `/usr/bin/python3`。
+
+          [下载 F-handover-2.6-Mac.zip](https://github.com/XC-AI-Wireless/F-handover/releases/download/v2.6/F-handover-2.6-Mac.zip)
+
+          SHA-256　`e8d287d3f1350e2bfd00a9eab4905dd6b77f212b0f8286ec4f13b2e54c976e4a`
+          NOTES
+      - name: Update the distribution files and publish the verified installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip=F-handover-2.6-Mac.zip
+          git add -A -- README.md F-handover-2.5-Mac.zip "$zip"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'v2.6 · 双向整目录替换与重复空目录校验'
+          git push origin HEAD:refs/heads/main
+          gh release create v2.6 "$zip" --target "$(git rev-parse HEAD)" --title 'F- handover 2.6 · 双向整目录替换与重复空目录校验' --notes-file "$RUNNER_TEMP/v26.md" --latest
+          gh release download v2.6 --pattern "$zip" --dir "$RUNNER_TEMP"
+          echo "e8d287d3f1350e2bfd00a9eab4905dd6b77f212b0f8286ec4f13b2e54c976e4a  $RUNNER_TEMP/$zip" | sha256sum -c -
